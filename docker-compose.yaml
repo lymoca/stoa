@@ -1,0 +1,15 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: stoa-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: stoa
+      MYSQL_USER: stoa
+      MYSQL_PASSWORD: stoa
+    ports:
+      - "3307:3306"
+    volumes:
+      - stoa-data:/var/lib/mysql
+volumes:
+  stoa-data:
