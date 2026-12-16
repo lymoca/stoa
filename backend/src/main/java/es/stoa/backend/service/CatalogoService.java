@@ -6,6 +6,11 @@ import es.stoa.backend.model.Activo;
 import es.stoa.backend.repository.ActivoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import es.stoa.backend.dto.FiltroCatalogo;
+import es.stoa.backend.dto.PaginaDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -19,13 +24,21 @@ public class CatalogoService {
     }
 
     @Transactional(readOnly = true)
-    public List<ActivoResumenDTO> listar() {
-        return activoRepository.findCatalogo().stream()
-                .map(this::aDto)
-                .toList();
+    public PaginaDTO<ActivoResumenDTO> buscar(FiltroCatalogo f, int pagina, int tamano) {
+        Pageable pageable = PageRequest.of(
+                Math.max(pagina, 0),
+                Math.min(Math.max(tamano, 1), 50));
+
+        Page<Activo> resultado = activoRepository.buscar(
+                f.texto(), f.sector(), f.familia(), f.gratuito(),
+                f.sinEscalones(), f.aseos(), f.bucle(), f.lenguaSignos(),
+                f.subtitulado(), f.sesionTranquila(), f.lecturaFacil(),
+                pageable);
+
+        return PaginaDTO.de(resultado.map(this::aDTO));
     }
 
-    private ActivoResumenDTO aDto(Activo a) {
+    private ActivoResumenDTO aDTO(Activo a) {
         return new ActivoResumenDTO(
                 a.getId(),
                 a.getTitulo(),
@@ -38,13 +51,6 @@ public class CatalogoService {
                 a.getImagenCredito(),
                 a.isGratuito(),
                 a.getPrecioOrientativo(),
-                new AccesibilidadDTO(
-                        a.isAccesoSinEscalones(),
-                        a.isAseosAdaptados(),
-                        a.isBucleMagnetico(),
-                        a.isLenguaSignos(),
-                        a.isSubtitulado(),
-                        a.isSesionTranquila(),
-                        a.isLecturaFacil()));
+                AccesibilidadDTO.de(a));
     }
 }
